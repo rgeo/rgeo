@@ -107,44 +107,35 @@ class CartesianRTreeTest < Minitest::Test # :nodoc:
     assert_same(first, @tree.query(geometry).find { |item| item.equal?(first) })
   end
 
-  def test_empty_queries_and_rejected_empty_insertions_do_not_seal_the_tree
-    empties = [@factory.collection([]), @factory.multi_point([]), @factory.line_string([])]
-    empties.each do |geometry|
-      assert_empty(@tree.query(geometry))
-      assert_empty(@tree.query_intersections(geometry))
-      assert_raises(ArgumentError) { @tree.insert(geometry, :empty) }
-    end
-    assert_equal(0, @tree.size)
-
-    @tree.insert(@factory.point(0, 0), :origin)
-    empties.each do |geometry|
-      assert_empty(@tree.query(geometry))
-      assert_empty(@tree.query_intersections(geometry))
-    end
-    assert_equal([:origin], @tree.query(@factory.point(0, 0)))
-    assert_equal(1, @tree.size)
-  end
-
-  def test_collections_of_empty_components_have_empty_bounds
+  def test_empty_geometries_before_and_after_insertion
     factories = [@factory]
     factories << RGeo::Geos.factory(native_interface: :capi) if RGeo::Geos.capi_supported?
     factories << RGeo::Geos.factory(native_interface: :ffi) if RGeo::Geos.ffi_supported?
     factories.each do |factory|
       tree = RGeo::Cartesian::RTree.new(max_entries: 4)
-      empties = [factory.multi_line_string([factory.line_string([])]),
-                 factory.collection([factory.collection([]), factory.multi_point([])])]
+      empties = [
+        factory.collection([]),
+        factory.multi_point([]),
+        factory.line_string([]),
+        factory.multi_line_string([factory.line_string([])]),
+        factory.collection([factory.collection([]), factory.multi_point([])])
+      ]
+
       empties.each do |empty|
         assert_empty(tree.query(empty))
         assert_empty(tree.query_intersections(empty))
         assert_raises(ArgumentError) { tree.insert(empty, :empty) }
       end
       assert_equal(0, tree.size)
-      tree.insert(factory.point(0, 0), :origin)
+
+      origin = factory.point(0, 0)
+      tree.insert(origin, :origin)
       empties.each do |empty|
         assert_empty(tree.query(empty))
         assert_empty(tree.query_intersections(empty))
       end
-      assert_equal([:origin], tree.query(factory.point(0, 0)))
+      assert_equal([:origin], tree.query(origin))
+      assert_equal(1, tree.size)
     end
   end
 

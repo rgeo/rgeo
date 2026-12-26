@@ -85,7 +85,8 @@ module RGeo
         each_candidate(geometry) do |entry|
           next unless entry.geometry.intersects?(geometry)
 
-          if results.key?(entry.item) && !results[entry.item].equal?(entry.geometry)
+          previous = results[entry.item]
+          if previous && !previous.equal?(entry.geometry)
             raise ArgumentError, "intersecting geometries must have distinct labels"
           end
           results[entry.item] = entry.geometry
