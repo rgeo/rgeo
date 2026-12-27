@@ -554,6 +554,14 @@ class OgcCsTest < Minitest::Test # :nodoc:
     assert_equal(input, obj.to_wkt)
   end
 
+  def test_parse_number_with_uppercase_exponent
+    input = 'PROJECTION["Transverse_Mercator",PARAMETER["false_northing",1.0E7],PARAMETER["scale_factor",9.996E-1]]'
+    obj = RGeo::CoordSys::CS.create_from_wkt(input)
+    assert_kind_of(RGeo::CoordSys::CS::Projection, obj)
+    assert_equal(10_000_000.0, obj.get_parameter(0).value)
+    assert_equal(0.9996, obj.get_parameter(1).value)
+  end
+
   def test_marshal_roundtrip
     input = 'COMPD_CS["OSGB36 / British National Grid + ODN",PROJCS["OSGB 1936 / British National Grid",' \
             'GEOGCS["OSGB 1936",DATUM["OSGB 1936",SPHEROID["Airy 1830",6377563.396,299.3249646,' \
