@@ -223,7 +223,7 @@ module RGeo
             @scanner.scan_until(/[^\s()\[\],"]+/)
             token = @scanner.matched
 
-            unless token =~ /^[-+]?(\d+(\.\d*)?|\.\d+)(e[-+]?\d+)?$/
+            unless token =~ /^[-+]?(\d+(\.\d*)?|\.\d+)([eE][-+]?\d+)?$/
               raise Error::ParseError, "Bad token: #{token.inspect}"
             end
 

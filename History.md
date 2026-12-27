@@ -8,6 +8,7 @@
 
 * Add a `:precision` option for `simple_factory` instances to reduce invalid self-intersection issues
 * Add a new tests to validate `simple_factory` polygons with non-integer vertices
+* Fix `CoordSys::CS.create_from_wkt` rejecting numbers with an uppercase exponent such as `1.0E7`
 
 ### 3.1.0 / 2025-01-20
 
